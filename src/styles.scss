@@ -157,7 +157,7 @@ app-play {
     app-die { margin-right: 2px; }
   }
 
-  // what the score would become by banking this turn
+  // blue while the score shown is what banking this turn would make it
   .potential { color: $brand-primary; }
 
   .turn-total {

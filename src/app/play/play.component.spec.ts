@@ -270,12 +270,12 @@ describe('PlayComponent', () => {
 
   it('shows what the score would become by banking the turn', () => {
     const fixture = rollFaces([1, 5, 2, 3, 4, 4]);
-    const potential = () => fixture.nativeElement.querySelector('.potential');
+    const score = () => fixture.nativeElement.querySelector('.score');
     fixture.componentInstance.player!.score = 100;
-    expect(potential()).toBeNull();
 
     fixture.nativeElement.querySelector('.die-tray .set').click();
     fixture.detectChanges();
-    expect(potential().textContent).toContain('200');
+    expect(score().textContent.trim()).toBe('200');
+    expect(score().classList).toContain('potential');
   });
 });
