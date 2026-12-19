@@ -44,6 +44,9 @@
     <h2>
       <span class="pull-right">
         {{ player?.score }}
+        @if (turnPoints) {
+          <span class="potential">&rarr; {{ player!.score + turnPoints }}</span>
+        }
       </span> {{ player?.name }}
     </h2>
 

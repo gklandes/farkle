@@ -157,6 +157,9 @@ app-play {
     app-die { margin-right: 2px; }
   }
 
+  // what the score would become by banking this turn
+  .potential { color: $brand-primary; }
+
   .turn-total {
     font-size: 1.3em;
     margin-bottom: 8px;
