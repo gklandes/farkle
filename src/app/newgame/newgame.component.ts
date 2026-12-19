@@ -37,7 +37,8 @@ export class NewgameComponent implements OnInit {
   }
 
   startGame (): void {
-    this.gameService.newGame(this.namedPlayers(), this.goal);
+    // an emptied or zero target would end the game at once
+    this.gameService.newGame(this.namedPlayers(), this.goal > 0 ? this.goal : 1000);
     this.router.navigate(['play']);
   }
 }

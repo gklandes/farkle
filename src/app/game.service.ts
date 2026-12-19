@@ -10,6 +10,8 @@ export class GameService {
     const players = !!obj ? obj.players : [];
     const goal = !!obj ? obj.goal : 1000;
     this.game = new Game(players, goal);
+    this.game.finisher = obj?.finisher ?? null;
+    this.game.winners = obj?.winners ?? [];
     // pick up a turn that was in progress
     if (obj?.turn?.table) { this.game.turn = obj.turn; }
   }
@@ -55,6 +57,25 @@ export class GameService {
   }
 
   /**
+   * @desc call when the current player's turn is over and their score is in.
+   *     Reaching the goal starts the last round, in which every other player
+   *     gets one more turn.
+   * @returns {boolean} true if that was the last turn of the game
+   */
+  endTurn (): boolean {
+    const { players, goal, turn } = this.game;
+    if (this.game.finisher === null && players[turn.index].score >= goal) {
+      this.game.finisher = turn.index;
+    }
+    if ((turn.index + 1) % players.length === this.game.finisher) {
+      const best = Math.max(...players.map(p => p.score));
+      this.game.winners = players.flatMap((p, i) => p.score === best ? [i] : []);
+    }
+    this.save();
+    return this.game.winners.length > 0;
+  }
+
+  /**
    * @desc clear any current game and start a new one
    * @param players {Player} expects an array of Player objects
    * @param goal {number} an integer representing the score at which the game
@@ -77,7 +98,7 @@ export class GameService {
  */
 class Game {
   finisher: number | null = null;
-  winner: number | null = null;
+  winners: number[] = [];
   turn: Turn;
 
   constructor (

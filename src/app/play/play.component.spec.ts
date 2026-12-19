@@ -125,4 +125,53 @@ describe('PlayComponent', () => {
     reloaded.detectChanges();
     check(reloaded.componentInstance);
   });
+
+  // Plays one turn in which the current player banks the given score.
+  function bank(fixture: ComponentFixture<PlayComponent>, score: number) {
+    fixture.componentInstance.turn.score = score;
+    fixture.componentInstance.pass();
+  }
+
+  function start(names: string[]) {
+    TestBed.inject(GameService).newGame(names.map((name) => ({ name, score: 0 })), 1000);
+    const fixture = TestBed.createComponent(PlayComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('gives everyone else one more turn once the goal is reached', () => {
+    const fixture = start(['A', 'B', 'C']);
+    const play = fixture.componentInstance;
+    bank(fixture, 100);
+    bank(fixture, 1000); // B reaches the goal
+    expect(play.phase).toBe('init');
+    expect(play.player?.name).toBe('C');
+    bank(fixture, 1200);
+    expect(play.player?.name).toBe('A');
+    bank(fixture, 100);
+    expect(play.phase).toBe('over');
+    expect(play.result).toBe('C wins!');
+    expect(play.standings.map((p) => p.name)).toEqual(['C', 'B', 'A']);
+  });
+
+  it('reports a tie, and keeps the result after a reload', () => {
+    const fixture = start(['A', 'B']);
+    bank(fixture, 1000);
+    bank(fixture, 1000);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const reloaded = TestBed.createComponent(PlayComponent);
+    reloaded.detectChanges();
+    expect(reloaded.componentInstance.phase).toBe('over');
+    expect(reloaded.nativeElement.querySelector('.result').textContent).toBe('Tie: A and B');
+  });
+
+  it('ends a one-player game as soon as the goal is reached', () => {
+    const fixture = start(['A']);
+    bank(fixture, 950);
+    expect(fixture.componentInstance.phase).toBe('init');
+    bank(fixture, 50);
+    expect(fixture.componentInstance.phase).toBe('over');
+  });
 });

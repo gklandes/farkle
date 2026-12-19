@@ -52,18 +52,23 @@ Only dice from a single roll combine.
 - A die counts once: taking a triple or set that includes a die already kept
   as a single replaces the single.
 
+### Winning
+- The first player to end a turn at or above the goal starts the last round:
+  every other player gets exactly one more turn.
+- The highest score then wins, which need not be the player who started the
+  last round. Equal top scores are a tie.
+- With one player, the game ends on reaching the goal.
+
 ### Not implemented
-- Winning. The goal is saved but never checked: there is no final round or
-  winner (`Game.finisher` and `Game.winner` are never set).
 - A minimum score to get on the board or to pass.
 
 ## Where the logic lives
 - `src/app/play/play.component.ts`: rolling, scoring (`roll`, `getSetObject`),
   keeping dice (`take`, `release`), and the turn (`accept`, `pass`).
-- `src/app/game.service.ts`: players, turn order, saving to `localStorage`
+- `src/app/game.service.ts`: players, turn order, the last round (`endTurn`), saving to `localStorage`
   (key `saveGame`).
 - Turn phases: `init` (turn start), `roll` (choosing dice), `full`
-  (auto-scored), `farkle`, `prep` (accepted; roll or pass).
+  (auto-scored), `farkle`, `prep` (accepted; roll or pass), `over` (final standings).
 - Die status: `open` (can be rolled), `held` (kept this roll), `used` (set
   aside).
 - Tests that need a particular roll mock `Math.random`; see

@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import _ from 'underscore';
 import { Die, GameService, Message, Player, Turn } from '../game.service';
 import { DieComponent } from '../die/die.component';
 
 @Component({
   selector: 'app-play',
-  imports: [DieComponent, NgClass],
+  imports: [DieComponent, NgClass, RouterLink],
   templateUrl: './play.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
@@ -80,9 +80,32 @@ export class PlayComponent implements OnInit {
     return args.indexOf(this.phase) >= 0;
   }
 
+  // players from the highest score down, for the final screen
+  get standings (): Player[] {
+    return _.sortBy(this.gameService.game.players, p => -p.score);
+  }
+
+  get result (): string {
+    const { players, winners } = this.gameService.game;
+    const names = winners.map(i => players[i].name);
+    return names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(' and ')}`;
+  }
+
+  // the player who reached the goal, while the last round is being played
+  get finisher (): Player | undefined {
+    const { players, finisher } = this.gameService.game;
+    return finisher === null ? undefined : players[finisher];
+  }
+
   pass (farkle: boolean = false): void {
     this.phase = 'init';
     if (!farkle) this.player!.score += this.turn.score;
+    if (this.gameService.endTurn()) {
+      this.phase = 'over';
+      this.closeMessage();
+      this.save();
+      return;
+    }
     _.each(this.dice, x => {
       x.status = 'open';
     });

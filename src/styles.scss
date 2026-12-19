@@ -133,6 +133,11 @@ app-play {
     &.danger { color: $brand-danger; }
   }
 
+  .result {
+    font-family: 'Bangers', sans-serif;
+    text-align: center;
+  }
+
   .die-tray {
     @extend .clearfix;
     background: $brand-info;
