@@ -9,3 +9,10 @@ npm install
 - `npm start`: dev server at http://localhost:4200/
 - `npm test`: unit tests (Vitest)
 - `npm run build`: production build in `dist/`
+
+## Offline play
+
+The production build installs a service worker, so once the app has been
+loaded it starts again with no connection. Browsers only allow this over HTTPS
+or on `localhost`, so it does nothing on `npm start` or over a plain `http://`
+network address.

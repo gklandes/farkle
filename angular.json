@@ -31,6 +31,8 @@
             ],
             "styles": [
               "node_modules/font-awesome/css/font-awesome.css",
+              "node_modules/@fontsource/bangers/400.css",
+              "node_modules/@fontsource/montserrat/400.css",
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
@@ -59,7 +61,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,
