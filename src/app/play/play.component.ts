@@ -128,6 +128,11 @@ export class PlayComponent implements OnInit {
     return `${target - this.total + 1} more to ${this.isLastTurn() ? 'win' : 'lead'}`;
   }
 
+  get diceLeft (): string {
+    const count = this.dice.filter(x => x.status === 'open').length;
+    return `You have ${count} ${count === 1 ? 'die' : 'dice'} left`;
+  }
+
   private isLastTurn (): boolean {
     const { players, finisher } = this.gameService.game;
     return (this.turn.index + 1) % players.length === finisher;
@@ -378,6 +383,7 @@ export class PlayComponent implements OnInit {
 
   private setRollVal (x: Die): void {
     x.value = Math.floor(Math.random() * 6) + 1;
+    x.spin = (x.spin ?? 0) + 1;
   }
 }
 

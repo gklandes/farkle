@@ -139,6 +139,14 @@ app-play {
     top: 100px;
     width: 80%;
 
+    // the display face and its shadow smear at this size
+    .dice-left {
+      color: $gray-dark;
+      font-family: $font-family-base;
+      font-size: 2rem;
+      text-shadow: none;
+    }
+
     &.success { color: $brand-success; }
     &.warning { color: $brand-warning; }
     &.danger { color: $brand-danger; }
@@ -173,6 +181,22 @@ app-play {
       transition: max-width 0.5s ease-out;
       visibility: visible;
     }
+
+    &.shown.full-roll { transition-delay: 0.5s; }
+  }
+
+  // whatever gives a roll away waits for the dice to stop tumbling
+  .after-roll { animation: after-roll 0.5s; }
+
+  @keyframes after-roll {
+    from, to { visibility: hidden; }
+  }
+
+  img.tumbling { animation: tumble 0.25s linear infinite; }
+
+  @keyframes tumble {
+    50% { transform: rotate(180deg) scale(0.85); }
+    to { transform: rotate(360deg); }
   }
 
   .turn-total {

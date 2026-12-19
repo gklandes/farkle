@@ -187,7 +187,7 @@ describe('PlayComponent', () => {
   }
 
   const prompt = (fixture: ComponentFixture<PlayComponent>) =>
-    fixture.nativeElement.querySelector('.message').textContent;
+    fixture.nativeElement.querySelector('.message').firstChild.textContent;
 
   it('offers no pass on the last turn until the leader is matched', () => {
     const fixture = start(['A', 'B']);
@@ -279,5 +279,14 @@ describe('PlayComponent', () => {
     expect(find('.score').textContent).toBe('100');
     expect(find('.potential').textContent).toContain('200');
     expect(find('.potential').classList).toContain('shown');
+  });
+
+  it('says how many dice are left to roll again', () => {
+    const fixture = rollFaces([1, 5, 2, 3, 4, 4]);
+    fixture.nativeElement.querySelector('.die-tray .set').click();
+    fixture.detectChanges();
+    click(fixture, '.btn-warning');
+    expect(fixture.nativeElement.querySelector('.dice-left').textContent)
+      .toBe('You have 5 dice left');
   });
 });

@@ -22,7 +22,8 @@ changing a rule.
 - A "Play to Score" goal is entered (default 1000) and saved.
 
 ### A turn
-1. Roll the dice that are still available (all six to start).
+1. Roll the dice that are still available (all six to start). Rolled dice
+   tumble for half a second before the result shows.
 2. Keep scoring dice by tapping their labels. Tap a kept die to give it back.
 3. Accept (needs at least one kept die): the roll's points join the turn score and kept dice are set aside.
 4. Then either Roll the remaining dice or Pass, which banks the turn score.

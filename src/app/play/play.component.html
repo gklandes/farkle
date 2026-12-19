@@ -43,31 +43,31 @@
 
     <h2>
       <span class="pull-right">
-        <span class="score">{{ player?.score }}</span><span class="potential" [class.shown]="turnPoints">&nbsp;&rarr; {{ (player?.score ?? 0) + turnPoints }}</span>
+        <span class="score">{{ player?.score }}</span><span class="potential" [class.shown]="turnPoints" [class.full-roll]="phase === 'full'">&nbsp;&rarr; {{ (player?.score ?? 0) + turnPoints }}</span>
       </span> {{ player?.name }}
     </h2>
 
     <div class="turn-total">
       <span class="pull-right">{{ turnPoints }}</span> This turn
       @if (phase === 'farkle' && turn.score) {
-        <span class="text-danger">({{ turn.score }} lost)</span>
+        <span class="text-danger after-roll">({{ turn.score }} lost)</span>
       }
     </div>
 
     <div class="message-container" [ngClass]="{'in':!!message.type}">
       @switch (message.type) {
         @case ('roll') { <div class="message">ROLL'EM!</div> }
-        @case ('again') { <div class="message success">{{ againPrompt }}</div> }
-        @case ('farkle') { <div class="message danger">FARKLE!</div> }
-        @case ('full') { <div class="message success">{{ message.data?.noun }}</div> }
+        @case ('again') { <div class="message success">{{ againPrompt }}<div class="dice-left">{{ diceLeft }}</div></div> }
+        @case ('farkle') { <div class="message danger after-roll">FARKLE!</div> }
+        @case ('full') { <div class="message success after-roll">{{ message.data?.noun }}</div> }
       }
     </div>
 
     @for (die of dice; track die; let i = $index) {
       <div class="die-tray" (click)="release(i, die.scoreAs)" [ngClass]="{'used':die.status === 'used', 'hold':die.status === 'held', 'in':inPhase('roll', 'farkle', 'full')}">
-        <app-die [dieValue]="die.value" [dieSize]="60"></app-die>
+        <app-die [dieValue]="die.value" [dieSize]="60" [spin]="die.spin"></app-die>
         @if (inPhase('roll')) {
-          <div class="set-list">
+          <div class="set-list after-roll">
             @for (set of getScoreSetsByDie(i); track set) {
               <div class="set" (click)="take($event, i, set)">{{ set }}</div>
             }
@@ -87,13 +87,13 @@
       <a class="btn btn-danger" (click)="pass()"><i class="fa fa-arrow-circle-o-right"></i> Pass</a>
     }
     @if (inPhase('roll', 'score', 'full')) {
-      <a class="btn btn-warning" [class.disabled]="!canAccept()" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
+      <a class="btn btn-warning after-roll" [class.disabled]="!canAccept()" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
     }
     @if (inPhase('over')) {
       <a class="btn btn-success" routerLink="/newgame"><i class="fa fa-play"></i> New Game</a>
     }
     @if (inPhase('farkle')) {
-      <a class="btn btn-danger" (click)="pass(true)"><i class="fa fa-check"></i> Next Player</a>
+      <a class="btn btn-danger after-roll" (click)="pass(true)"><i class="fa fa-check"></i> Next Player</a>
     }
   </div>
 </div>

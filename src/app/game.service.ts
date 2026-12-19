@@ -178,6 +178,7 @@ export interface Die {
     value: number;
     status: string; // held, used, open
     scoreAs: string;
+    spin?: number; // times rolled
 }
 
 export interface Message {
