@@ -18,6 +18,7 @@ changing a rule.
 
 ### Setup
 - 1 to 6 players, taking turns in the order entered. Blank rows are ignored.
+- The setup screen starts with the last game's player names filled in.
 - A "Play to Score" goal is entered (default 1000) and saved.
 
 ### A turn

@@ -27,8 +27,9 @@ export class NewgameComponent implements OnInit {
   goal = 1000;
 
   ngOnInit() {
-    this.players = [];
-    this.addPlayer();
+    // start from whoever played last, with their scores cleared
+    this.players = this.gameService.game.players.map(p => ({ name: p.name, score: 0 }));
+    if (!this.players.length) { this.addPlayer(); }
     this.goal = 1000;
   }
 

@@ -49,4 +49,17 @@ describe('NewgameComponent', () => {
     expect(document.activeElement).toBe(inputs()[6]);
     fixture.nativeElement.remove();
   });
+
+  it('starts with the players from the last game, scores cleared', () => {
+    const game = TestBed.inject(GameService);
+    game.newGame([{ name: 'Ann', score: 0 }, { name: 'Bo', score: 0 }], 1000);
+    game.updatePlayer(0, 500);
+
+    const fixture = TestBed.createComponent(NewgameComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.players).toEqual(
+      [{ name: 'Ann', score: 0 }, { name: 'Bo', score: 0 }]);
+    // the saved game is untouched until a new one starts
+    expect(game.game.players[0].score).toBe(500);
+  });
 });
