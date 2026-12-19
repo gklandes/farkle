@@ -17,7 +17,7 @@ This describes what the code does, not an official rulebook. Where the two
 may differ, see "Open questions" and ask before changing behavior.
 
 ### Setup
-- 1 to 6 players, taking turns in the order entered.
+- 1 to 6 players, taking turns in the order entered. Blank rows are ignored.
 - A "Play to Score" goal is entered (default 1000) and saved.
 
 ### A turn
@@ -73,7 +73,6 @@ Current behavior that looks unintended. Each needs the owner's decision.
 - Leaving the play screen and choosing Resume (or reloading) starts a new turn
   and loses the turn in progress. Without a reload it moves to the next player;
   after a reload it starts again at the first player.
-- Player rows left blank on the setup screen still take turns.
 
 ## Branches
 - Work directly on the current branch. Don't create a new branch unless the

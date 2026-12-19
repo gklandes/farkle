@@ -28,11 +28,16 @@ export class NewgameComponent implements OnInit {
   }
 
   hasPlayers (): boolean {
-    return !!(_.filter(this.players, (x: Player) => x.name !== '')).length;
+    return !!this.namedPlayers().length;
+  }
+
+  // rows left blank are not players
+  private namedPlayers (): Player[] {
+    return _.filter(this.players, (x: Player) => x.name.trim() !== '');
   }
 
   startGame (): void {
-    this.gameService.newGame(this.players, this.goal);
+    this.gameService.newGame(this.namedPlayers(), this.goal);
     this.router.navigate(['play']);
   }
 }
