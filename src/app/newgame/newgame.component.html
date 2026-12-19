@@ -1,11 +1,15 @@
 <div class="page-content">
   <h2>Players</h2>
-  <div class="form-group" *ngFor="let player of players; let i = index">
+  @for (player of players; track player; let i = $index) {
+  <div class="form-group">
     <input class="form-control" [required]="players.length < 2" placeholder="Player {{i+1}}" [(ngModel)]="players[i].name">
   </div>
-  <button class="btn btn-block btn-warning" (click)="addPlayer()" *ngIf="players.length < 6">
+  }
+  @if (players.length < 6) {
+  <button class="btn btn-block btn-warning" (click)="addPlayer()">
     +<i class="fa fa-user"></i> Add Player
   </button>
+  }
   <h2>Play to Score</h2>
   <div class="form-group">
     <input class="form-control" type="number"  [(ngModel)]="goal">

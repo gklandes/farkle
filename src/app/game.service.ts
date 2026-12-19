@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import * as _ from 'underscore';
+import _ from 'underscore';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class GameService {
   game: Game;
 
   constructor() {
-    const obj = JSON.parse(localStorage.getItem('saveGame'));
+    const obj = JSON.parse(localStorage.getItem('saveGame') ?? 'null');
     const players = !!obj ? obj.players : [];
     const goal = !!obj ? obj.goal : 1000;
     this.game = new Game(players, goal);
@@ -74,8 +74,8 @@ export class GameService {
  *     unique data related to a game
  */
 class Game {
-  finisher: number | null;
-  winner: number | null;
+  finisher: number | null = null;
+  winner: number | null = null;
   turn: Turn;
 
   constructor (

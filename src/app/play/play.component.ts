@@ -1,26 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Router } from '@angular/router';
-import * as _ from 'underscore';
+import _ from 'underscore';
 import { GameService, Player, Turn } from '../game.service';
 import { DieComponent } from '../die/die.component';
 
 @Component({
   selector: 'app-play',
-  templateUrl: './play.component.html'
+  imports: [DieComponent, NgClass],
+  templateUrl: './play.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class PlayComponent implements OnInit {
-  message: { type: string; data?: {}; };
-  dice: Array<Die>;
-  turn: Turn;
-  player: Player;
-  phase: string;
-  scoreSets: {};
+  private gameService = inject(GameService);
+  private router = inject(Router);
 
-  constructor(
-    private gameService: GameService,
-    private router: Router
-  ) {}
+  message: Message = { type: '' };
+  dice: Die[] = [];
+  turn!: Turn;
+  player?: Player;
+  phase = '';
+  scoreSets: Record<string, number[]> = {};
 
   ngOnInit() {
     // check for game
@@ -37,7 +37,7 @@ export class PlayComponent implements OnInit {
       this.dice.push({
         value: 0,
         status: 'open',
-        scoreAs: null
+        scoreAs: ''
       });
     };
     // start the current turn
@@ -61,7 +61,7 @@ export class PlayComponent implements OnInit {
 
   pass (farkle: boolean = false): void {
     this.phase = 'init';
-    if (!farkle) this.player.score += this.turn.score;
+    if (!farkle) this.player!.score += this.turn.score;
     _.each(this.dice, x => {
       x.status = 'open';
     });
@@ -94,7 +94,7 @@ export class PlayComponent implements OnInit {
     // analyze dice
     const faces = [1, 2, 3, 4, 5, 6];
     const counts = _.reduce(faces, (arr, face, i) => {
-      const obj = { face: face, qty: 0, indexes: [] };
+      const obj: Count = { face: face, qty: 0, indexes: [] };
       _.each(this.dice, (die, ii) => {
         if (die.status === 'open' && die.value === face) {
           obj.qty++;
@@ -103,12 +103,12 @@ export class PlayComponent implements OnInit {
       });
       arr.push(obj);
       return arr;
-    }, []);
+    }, [] as Count[]);
 
     const rolled = this.dice.reduce((arr, x, i) => {
       if (x.status === 'open') { arr.push(_.extend({ index: i }, x)); }
       return arr;
-    }, []);
+    }, [] as (Die & { index: number })[]);
     const allRolled = rolled.map(x => x.index);
 
     const pairs = _.where(counts, {qty: 2});
@@ -118,7 +118,7 @@ export class PlayComponent implements OnInit {
     const fullset = _.where(counts, {qty: 6});
 
     // find combo patterns
-    let autoScore: string | boolean = false;
+    let autoScore = false as string | boolean;
     if (_.isEqual(rolled.map(x => x.value).sort(), faces)) {
       autoScore = 'straight';
       this.addToScoreSets('straight', allRolled);
@@ -137,15 +137,15 @@ export class PlayComponent implements OnInit {
     }
     if (pents.length === 1) {
       if (rolled.length === 5) { autoScore = '5set'; }
-      this.addToScoreSets('5set', _.findWhere(counts, {qty: 5}).indexes);
+      this.addToScoreSets('5set', _.findWhere(counts, {qty: 5})!.indexes);
     }
     if (quads.length === 1) {
       if (rolled.length === 4) { autoScore = '4set'; }
-      this.addToScoreSets('4set', _.findWhere(counts, {qty: 4}).indexes);
+      this.addToScoreSets('4set', _.findWhere(counts, {qty: 4})!.indexes);
     }
     if (triples.length === 1 && !this.scoreSets['2triple']) {
       if (rolled.length === 3) { autoScore = 'triple'; }
-      this.addToScoreSets('triple', _.findWhere(counts, {qty: 3}).indexes);
+      this.addToScoreSets('triple', _.findWhere(counts, {qty: 3})!.indexes);
     }
 
     // mark single scoring rolled
@@ -170,7 +170,7 @@ export class PlayComponent implements OnInit {
   }
 
   getScoreSetsByDie(i: number) {
-    const arr = [];
+    const arr: string[] = [];
     // TODO: why doesn't this validate?
     // _.each(this.scoreSets, (val, key) => {
     //   if (val.indexes.indexOf(i) >= 0) { arr.push(key); }
@@ -243,20 +243,21 @@ export class PlayComponent implements OnInit {
   }
 
   private getSetObject (set: string, die?: Die): { noun: string; points: number } {
-    return {
+    const sets: Record<string, { noun: string; points: number }> = {
       'straight': { noun: 'A Straight', points: 1000},
       '3pair': { noun: 'Three Pair', points: 1500},
       '2triple': { noun: 'Two Triples', points: 2500},
       '6set': { noun: 'A set of 6', points: 3000},
       '5set': { noun: 'A set of 5', points: 2000},
       '4set': { noun: 'A set of 4', points: 1000},
-      'triple': { noun: 'A Triple', points: die.value === 1 ? 300 : die.value * 100},
+      'triple': { noun: 'A Triple', points: die!.value === 1 ? 300 : die!.value * 100},
       'one': { noun: 'A Single', points: 100 },
       'five': { noun: 'A Single', points: 50 }
-    }[set];
+    };
+    return sets[set];
   }
 
-  private openMessage (msg: string | { type: string; data: {} }): void {
+  private openMessage (msg: string | Message): void {
     if (_.isString(msg)) {
       this.message.type = msg;
     } else {
@@ -277,4 +278,15 @@ interface Die {
   value: number;
   status: string; // held, used, open
   scoreAs: string;
+}
+
+interface Message {
+  type: string;
+  data?: { set?: string; noun?: string; points?: number };
+}
+
+interface Count {
+  face: number;
+  qty: number;
+  indexes: number[];
 }

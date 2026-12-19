@@ -1,44 +1,50 @@
 <div class="page-content">
   <h2>
     <span class="pull-right">
-      {{ player.score }}
-    </span> {{ player.name }}
+      {{ player?.score }}
+    </span> {{ player?.name }}
   </h2>
 
-  <div class="message-container" [ngSwitch]="message.type" [ngClass]="{'in':!!message.type}">
-    <div class="message" *ngSwitchCase="'roll'">ROLL'EM!</div>
-    <div class="message success" *ngSwitchCase="'again'">ROLL AGAIN?</div>
-    <div class="message danger" *ngSwitchCase="'farkle'">FARKLE!</div>
-    <div class="message success" *ngSwitchCase="'full'">
-      {{message.data.noun}}
-    </div>
+  <div class="message-container" [ngClass]="{'in':!!message.type}">
+    @switch (message.type) {
+      @case ('roll') { <div class="message">ROLL'EM!</div> }
+      @case ('again') { <div class="message success">ROLL AGAIN?</div> }
+      @case ('farkle') { <div class="message danger">FARKLE!</div> }
+      @case ('full') { <div class="message success">{{ message.data?.noun }}</div> }
+    }
   </div>
 
-  <div *ngFor="let die of dice; index as i" class="die-tray" (click)="release(i, die.scoreAs)" [ngClass]="{'used':die.status === 'used', 'hold':die.status === 'held', 'in':inPhase('roll', 'farkle')}">
-    <app-die [dieValue]="die.value" [dieSize]="60"></app-die>
-    <div class="set-list" *ngIf="inPhase('roll')">
-      <div class="set" *ngFor="let set of getScoreSetsByDie(i)" (click)="take($event, i, set)">{{set}}</div>
+  @for (die of dice; track die; let i = $index) {
+    <div class="die-tray" (click)="release(i, die.scoreAs)" [ngClass]="{'used':die.status === 'used', 'hold':die.status === 'held', 'in':inPhase('roll', 'farkle')}">
+      <app-die [dieValue]="die.value" [dieSize]="60"></app-die>
+      @if (inPhase('roll')) {
+        <div class="set-list">
+          @for (set of getScoreSetsByDie(i); track set) {
+            <div class="set" (click)="take($event, i, set)">{{ set }}</div>
+          }
+        </div>
+      }
     </div>
-  </div>
+  }
 
   <p class="text-muted">
-    msg: {{ message }} | turn score: {{ turn.score }} | roll score: {{ turn.rollScore }} | phase: <strong>{{ phase }}</strong>
+    msg: {{ message }} | turn score: {{ turn?.score }} | roll score: {{ turn?.rollScore }} | phase: <strong>{{ phase }}</strong>
   </p>
 
 </div>
 <div class="page-buttons">
   <div class="btn-group btn-group-lg btn-group-justified">
-    <a class="btn btn-success" (click)="roll()" *ngIf="inPhase('prep', 'init')">
-      <i class="fa fa-repeat"></i> Roll
-    </a>
-    <a class="btn btn-danger" (click)="pass()" *ngIf="inPhase('prep')">
-      <i class="fa fa-arrow-circle-o-right"></i> Pass
-    </a>
-    <a class="btn btn-warning" (click)="accept()" *ngIf="inPhase('roll','score')">
-        <i class="fa fa-check"></i> Accept
-      </a>
-    <a class="btn btn-danger" (click)="pass(true)" *ngIf="inPhase('farkle')">
-          <i class="fa fa-check"></i> Next Player
-        </a>
+    @if (inPhase('prep', 'init')) {
+      <a class="btn btn-success" (click)="roll()"><i class="fa fa-repeat"></i> Roll</a>
+    }
+    @if (inPhase('prep')) {
+      <a class="btn btn-danger" (click)="pass()"><i class="fa fa-arrow-circle-o-right"></i> Pass</a>
+    }
+    @if (inPhase('roll', 'score')) {
+      <a class="btn btn-warning" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
+    }
+    @if (inPhase('farkle')) {
+      <a class="btn btn-danger" (click)="pass(true)"><i class="fa fa-check"></i> Next Player</a>
+    }
   </div>
 </div>

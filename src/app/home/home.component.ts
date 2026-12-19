@@ -1,20 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { DieComponent } from '../die/die.component';
 import { GameService } from '../game.service';
 
 @Component({
   selector: 'app-home',
+  imports: [DieComponent, RouterLink],
   templateUrl: './home.component.html',
-  styles: []
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class HomeComponent implements OnInit {
-  hasGame: Boolean;
+  private gameService = inject(GameService);
 
-  constructor (
-    private gameService: GameService
-  ) {}
+  hasGame = false;
 
   ngOnInit() {
     this.hasGame = this.gameService.hasGame();
   }
-
 }

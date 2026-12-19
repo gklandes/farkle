@@ -1,20 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GameService, Player } from '../game.service';
-import * as _ from 'underscore';
+import _ from 'underscore';
 
 @Component({
   selector: 'app-setup',
-  templateUrl: './newgame.component.html'
+  imports: [FormsModule],
+  templateUrl: './newgame.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NewgameComponent implements OnInit {
-  players: Player[];
-  goal: number;
+  private gameService = inject(GameService);
+  private router = inject(Router);
 
-  constructor(
-    private gameService: GameService,
-    private router: Router
-  ) {}
+  players: Player[] = [];
+  goal = 1000;
 
   ngOnInit() {
     this.players = [];

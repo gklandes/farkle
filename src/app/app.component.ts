@@ -1,24 +1,22 @@
-    import { Component, OnInit } from '@angular/core';
-    import { Router, NavigationEnd } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 
-    @Component({
-      selector: 'app-root',
-      templateUrl: './app.component.html'
-    })
-    export class AppComponent implements OnInit {
-      showHeader: boolean;
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
+  templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class AppComponent implements OnInit {
+  private router = inject(Router);
 
-      constructor(
-        private router: Router
-      ) {}
+  showHeader = false;
 
-      ngOnInit () {
-        this.showHeader = false;
-        // this.router.navigate(['']);
-        this.router.events.subscribe((event) => {
-          if (event instanceof NavigationEnd) {
-            this.showHeader = event.url !== '/';
-          };
-        });
+  ngOnInit() {
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.showHeader = event.url !== '/';
       }
-    }
+    });
+  }
+}

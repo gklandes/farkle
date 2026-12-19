@@ -1,25 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { NewgameComponent } from './newgame.component';
 
 describe('NewgameComponent', () => {
-  let component: NewgameComponent;
-  let fixture: ComponentFixture<NewgameComponent>;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ NewgameComponent ]
-    })
-    .compileComponents();
-  }));
-
   beforeEach(() => {
-    fixture = TestBed.createComponent(NewgameComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(NewgameComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });
