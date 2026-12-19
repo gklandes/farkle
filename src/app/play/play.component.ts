@@ -75,6 +75,10 @@ export class PlayComponent implements OnInit {
     _.each(this.dice, x => {
       if (x.status === 'held') { x.status = 'used'; }
     });
+    // "hot dice": once all six have scored, they can all be rolled again
+    if (this.dice.every(x => x.status === 'used')) {
+      _.each(this.dice, x => x.status = 'open');
+    }
     this.openMessage('again');
   }
 

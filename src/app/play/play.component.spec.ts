@@ -43,7 +43,7 @@ describe('PlayComponent', () => {
   ];
 
   for (const [name, faces, points] of autoScores) {
-    it(`accepts ${name}`, () => {
+    it(`accepts ${name} and frees all six dice`, () => {
       const fixture = rollFaces(faces);
       const play = fixture.componentInstance;
       expect(play.turn.rollScore).toBe(points);
@@ -51,6 +51,7 @@ describe('PlayComponent', () => {
 
       click(fixture, '.btn-warning');
       expect(play.turn.score).toBe(points);
+      expect(play.dice.every((die) => die.status === 'open')).toBe(true);
     });
   }
 
