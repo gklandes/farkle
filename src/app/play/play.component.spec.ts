@@ -225,4 +225,28 @@ describe('PlayComponent', () => {
     expect(fixture.componentInstance.phase).toBe('prep');
     expect(fixture.nativeElement.querySelector('.btn-danger')).toBeTruthy();
   });
+
+  // Ends the turn as a farkle, without having to roll one.
+  function farkle(fixture: ComponentFixture<PlayComponent>) {
+    fixture.componentInstance.pass(true);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  }
+
+  it('lists each turn and what was kept once the game is over', () => {
+    const fixture = start(['A', 'B']);
+    acceptOne(fixture, 0);
+    click(fixture, '.btn-danger'); // A banks 100
+    farkle(fixture); // B
+    acceptOne(fixture, 900);
+    click(fixture, '.btn-danger'); // A banks 1000, on top of 100
+    farkle(fixture);
+
+    expect(fixture.nativeElement.querySelector('.turn-log')).toBeNull();
+    click(fixture, '.show-turns');
+    const rows = [...fixture.nativeElement.querySelectorAll('.turn-log tr')] as HTMLElement[];
+    expect(rows.map((r) => r.querySelector('th')!.textContent)).toEqual(['A100', 'B0', 'A1000', 'B0']);
+    expect(rows[0].querySelectorAll('img').length).toBe(1);
+    expect(rows[1].textContent).toContain('Farkle');
+  });
 });

@@ -12,6 +12,7 @@ export class GameService {
     this.game = new Game(players, goal);
     this.game.finisher = obj?.finisher ?? null;
     this.game.winners = obj?.winners ?? [];
+    this.game.history = obj?.history ?? [];
     // pick up a turn that was in progress
     if (obj?.turn?.table) { this.game.turn = obj.turn; }
   }
@@ -37,7 +38,8 @@ export class GameService {
       index: i,
       score: 0,
       roll: [],
-      rollScore: 0
+      rollScore: 0,
+      rolls: []
     };
     this.updateTurn(this.game.turn);
     return this.game.turn;
@@ -62,8 +64,14 @@ export class GameService {
    *     gets one more turn.
    * @returns {boolean} true if that was the last turn of the game
    */
-  endTurn (): boolean {
+  endTurn (farkle: boolean): boolean {
     const { players, goal, turn } = this.game;
+    this.game.history.push({
+      player: turn.index,
+      rolls: turn.rolls ?? [],
+      banked: farkle ? 0 : turn.score,
+      farkle
+    });
     if (this.game.finisher === null && players[turn.index].score >= goal) {
       this.game.finisher = turn.index;
     }
@@ -99,6 +107,7 @@ export class GameService {
 class Game {
   finisher: number | null = null;
   winners: number[] = [];
+  history: TurnRecord[] = [];
   turn: Turn;
 
   constructor (
@@ -131,6 +140,27 @@ export interface Turn {
     roll: Array<number>;
     rollScore: number;
     table?: Table;
+    rolls?: RollRecord[];
+}
+
+/**
+ * RollRecord
+ * @desc the dice a player kept from one roll, and what they were worth
+ */
+export interface RollRecord {
+    kept: number[];
+    points: number;
+}
+
+/**
+ * TurnRecord
+ * @desc a finished turn, for reviewing the game afterwards
+ */
+export interface TurnRecord {
+    player: number;
+    rolls: RollRecord[];
+    banked: number;
+    farkle: boolean;
 }
 
 /**

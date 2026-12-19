@@ -138,6 +138,14 @@ app-play {
     text-align: center;
   }
 
+  // leaves room to scroll the end of the list clear of the fixed buttons
+  .turn-log {
+    margin: 10px 0 80px;
+
+    .roll { margin-bottom: 4px; }
+    app-die { margin-right: 2px; }
+  }
+
   .die-tray {
     @extend .clearfix;
     background: $brand-info;

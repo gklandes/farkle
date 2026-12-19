@@ -6,6 +6,36 @@
         <li class="list-group-item"><span class="pull-right">{{ p.score }}</span> {{ p.name }}</li>
       }
     </ul>
+
+    @if (turns.length) {
+      <button type="button" class="btn btn-default btn-block show-turns" (click)="showTurns = !showTurns">
+        {{ showTurns ? 'Hide turns' : 'Show turns' }}
+      </button>
+    }
+    @if (showTurns) {
+      <table class="table turn-log">
+        <tbody>
+          @for (t of turns; track $index) {
+            <tr>
+              <th>{{ t.name }}<div class="text-muted">{{ t.banked }}</div></th>
+              <td>
+                @for (r of t.rolls; track $index) {
+                  <div class="roll">
+                    <span class="pull-right">{{ r.points }}</span>
+                    @for (value of r.kept; track $index) {
+                      <app-die [dieValue]="value" [dieSize]="24"></app-die>
+                    }
+                  </div>
+                }
+                @if (t.farkle) {
+                  <div class="roll text-danger">Farkle</div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   } @else {
     @if (scoreToBeat !== undefined) {
       <div class="alert alert-warning final-round">Last round! Score to beat: {{ scoreToBeat }}</div>

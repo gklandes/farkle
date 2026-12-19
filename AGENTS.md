@@ -63,6 +63,11 @@ Only dice from a single roll combine.
   last round. Equal top scores are a tie.
 - With one player, the game ends on reaching the goal.
 
+### Turn log
+- Each finished turn is saved in `Game.history`: the dice kept from every
+  accepted roll with their points, the amount banked, and whether it farkled.
+- The final screen's "Show turns" button lists it.
+
 ### Not implemented
 - A minimum score to get on the board or to pass.
 

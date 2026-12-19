@@ -21,6 +21,7 @@ export class PlayComponent implements OnInit {
   player?: Player;
   phase = '';
   scoreSets: Record<string, number[]> = {};
+  showTurns = false;
 
   ngOnInit() {
     // check for game
@@ -91,6 +92,11 @@ export class PlayComponent implements OnInit {
     return names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(' and ')}`;
   }
 
+  get turns () {
+    const { players, history } = this.gameService.game;
+    return history.map(t => ({ ...t, name: players[t.player].name }));
+  }
+
   // the best of the other players' scores, once the last round has started
   get scoreToBeat (): number | undefined {
     const { players, finisher } = this.gameService.game;
@@ -125,7 +131,7 @@ export class PlayComponent implements OnInit {
     if (!farkle && this.mustRoll) { return; }
     this.phase = 'init';
     if (!farkle) this.player!.score += this.turn.score;
-    if (this.gameService.endTurn()) {
+    if (this.gameService.endTurn(farkle)) {
       this.phase = 'over';
       this.closeMessage();
       this.save();
@@ -145,6 +151,10 @@ export class PlayComponent implements OnInit {
   accept (): void {
     if (!this.canAccept()) { return; }
     this.phase = 'prep';
+    (this.turn.rolls ??= []).push({
+      kept: this.dice.filter(x => x.status === 'held').map(x => x.value),
+      points: this.turn.rollScore
+    });
     this.turn.score += this.turn.rollScore;
     this.turn.rollScore = 0;
     _.each(this.dice, x => {
