@@ -157,8 +157,23 @@ app-play {
     app-die { margin-right: 2px; }
   }
 
-  // blue while the score shown is what banking this turn would make it
-  .potential { color: $brand-primary; }
+  // What banking this turn would make the score. Opening it out slides the
+  // current score over; it closes at once, ready for the next player.
+  .potential {
+    color: $brand-primary;
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    vertical-align: bottom;
+    visibility: hidden;
+    white-space: nowrap;
+
+    &.shown {
+      max-width: 6em;
+      transition: max-width 0.5s ease-out;
+      visibility: visible;
+    }
+  }
 
   .turn-total {
     font-size: 1.3em;
