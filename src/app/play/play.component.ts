@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import _ from 'underscore';
-import { GameService, Player, Turn } from '../game.service';
+import { Die, GameService, Message, Player, Turn } from '../game.service';
 import { DieComponent } from '../die/die.component';
 
 @Component({
@@ -28,9 +28,17 @@ export class PlayComponent implements OnInit {
       this.router.navigate(['/newgame']);
       return;
     }
-    // make message
+    // carry on with the turn in progress, or start the first one
+    if (this.gameService.game.turn.table) {
+      this.resume();
+    } else {
+      this.startTable();
+      this.prep(true);
+    }
+  }
+
+  private startTable (): void {
     this.closeMessage();
-    // make dice
     this.dice = [];
     this.scoreSets = {};
     for (let i = 1; i <= 6; i++) {
@@ -40,8 +48,20 @@ export class PlayComponent implements OnInit {
         scoreAs: ''
       });
     };
-    // start the current turn
-    this.prep(true);
+  }
+
+  private resume (): void {
+    this.turn = this.gameService.game.turn;
+    this.player = this.gameService.getPlayer(this.turn.index);
+    const { phase, dice, scoreSets, message } = this.turn.table!;
+    Object.assign(this, { phase, dice, scoreSets, message });
+  }
+
+  // called after every change, so that leaving the screen loses nothing
+  private save (): void {
+    const { phase, dice, scoreSets, message } = this;
+    this.turn.table = { phase, dice, scoreSets, message };
+    this.gameService.updateTurn(this.turn);
   }
 
   private prep (newturn: boolean = false): void {
@@ -53,6 +73,7 @@ export class PlayComponent implements OnInit {
       this.phase = 'prep';
     }
     this.openMessage('roll');
+    this.save();
   }
 
   inPhase (...args: string[]): boolean {
@@ -86,6 +107,7 @@ export class PlayComponent implements OnInit {
       _.each(this.dice, x => x.status = 'open');
     }
     this.openMessage('again');
+    this.save();
   }
 
   roll (): void {
@@ -177,6 +199,7 @@ export class PlayComponent implements OnInit {
     if (!!autoScore) {
       this.scoreDice(autoScore);
     }
+    this.save();
   }
 
   getScoreSetsByDie(i: number) {
@@ -215,6 +238,7 @@ export class PlayComponent implements OnInit {
       });
     }
     this.turn.rollScore += this.getSetObject(set, die).points;
+    this.save();
   }
 
   release (i: number, set: string): void {
@@ -234,6 +258,7 @@ export class PlayComponent implements OnInit {
       });
     }
     this.turn.rollScore -= this.getSetObject(set, die).points;
+    this.save();
   }
 
   private scoreDice (autoScore: string | boolean): void {
@@ -294,17 +319,6 @@ export class PlayComponent implements OnInit {
   private setRollVal (x: Die): void {
     x.value = Math.floor(Math.random() * 6) + 1;
   }
-}
-
-interface Die {
-  value: number;
-  status: string; // held, used, open
-  scoreAs: string;
-}
-
-interface Message {
-  type: string;
-  data?: { set?: string; noun?: string; points?: number };
 }
 
 interface Count {

@@ -13,8 +13,8 @@
 
 ## Game rules as implemented
 
-This describes what the code does, not an official rulebook. Where the two
-may differ, see "Open questions" and ask before changing behavior.
+This describes what the code does, not an official rulebook. Ask before
+changing a rule.
 
 ### Setup
 - 1 to 6 players, taking turns in the order entered. Blank rows are ignored.
@@ -26,6 +26,7 @@ may differ, see "Open questions" and ask before changing behavior.
 3. Accept (needs at least one kept die): the roll's points join the turn score and kept dice are set aside.
 4. Then either Roll the remaining dice or Pass, which banks the turn score.
 - **Farkle:** a roll with no scoring dice loses the whole turn score.
+- Leaving the play screen or reloading keeps the turn in progress.
 - **Hot dice:** once all six dice are set aside, all six can be rolled again.
 
 ### Scoring
@@ -67,12 +68,6 @@ Only dice from a single roll combine.
   aside).
 - Tests that need a particular roll mock `Math.random`; see
   `play.component.spec.ts`.
-
-## Open questions
-Current behavior that looks unintended. Each needs the owner's decision.
-- Leaving the play screen and choosing Resume (or reloading) starts a new turn
-  and loses the turn in progress. Without a reload it moves to the next player;
-  after a reload it starts again at the first player.
 
 ## Branches
 - Work directly on the current branch. Don't create a new branch unless the

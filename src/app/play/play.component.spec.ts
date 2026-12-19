@@ -92,4 +92,37 @@ describe('PlayComponent', () => {
     click(fixture, '.btn-warning');
     expect(play.phase).toBe('prep');
   });
+
+  it('resumes the same turn, after leaving the screen or reloading', () => {
+    TestBed.inject(GameService).newGame(
+      [{ name: 'A', score: 0 }, { name: 'B', score: 0 }],
+      1000,
+    );
+    const first = TestBed.createComponent(PlayComponent);
+    first.detectChanges();
+    let n = 0;
+    vi.spyOn(Math, 'random').mockImplementation(() => [0, 0.2, 0.2, 0.4, 0.6, 0.9][n++]);
+    click(first, '.btn-success');
+    vi.restoreAllMocks();
+    click(first, '.die-tray .set');
+    const before = first.componentInstance;
+
+    const check = (play: PlayComponent) => {
+      expect(play.player?.name).toBe('A');
+      expect(play.phase).toBe('roll');
+      expect(play.turn.rollScore).toBe(100);
+      expect(play.dice).toEqual(before.dice);
+    };
+
+    const again = TestBed.createComponent(PlayComponent);
+    again.detectChanges();
+    check(again.componentInstance);
+
+    // a reload builds a new service from what was saved
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const reloaded = TestBed.createComponent(PlayComponent);
+    reloaded.detectChanges();
+    check(reloaded.componentInstance);
+  });
 });

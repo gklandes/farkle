@@ -10,6 +10,8 @@ export class GameService {
     const players = !!obj ? obj.players : [];
     const goal = !!obj ? obj.goal : 1000;
     this.game = new Game(players, goal);
+    // pick up a turn that was in progress
+    if (obj?.turn?.table) { this.game.turn = obj.turn; }
   }
 
   /**
@@ -107,6 +109,29 @@ export interface Turn {
     score: number;
     roll: Array<number>;
     rollScore: number;
+    table?: Table;
+}
+
+/**
+ * Table
+ * @desc everything the play screen needs to carry on with a turn
+ */
+export interface Table {
+    phase: string;
+    dice: Die[];
+    scoreSets: Record<string, number[]>;
+    message: Message;
+}
+
+export interface Die {
+    value: number;
+    status: string; // held, used, open
+    scoreAs: string;
+}
+
+export interface Message {
+    type: string;
+    data?: { set?: string; noun?: string; points?: number };
 }
 
 /**
