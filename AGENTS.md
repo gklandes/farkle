@@ -86,3 +86,5 @@ Only dice from a single roll combine.
 ## Branches
 - Work directly on the current branch. Don't create a new branch unless the
   owner explicitly asks for one.
+- After committing, push to GitHub. The owner has approved this for this
+  project, so there's no need to ask each time.
