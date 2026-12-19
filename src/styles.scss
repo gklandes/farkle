@@ -65,11 +65,20 @@ app-die {
   display: inline-block;
 }
 
+// The home screen's shaded edge belongs to the window, not the app column,
+// so there is no flat margin outside it on wider screens.
+html:has(app-home)::after {
+  box-shadow: inset 0 0 100px darken($brand-primary, 20%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+}
+
 //home screen
 app-home {
   .cover-outer {
     background: $brand-primary;
-    box-shadow: inset 0 0 100px darken($brand-primary, 20%);
     color: $white;
     display: table;
     height: 100%;
@@ -224,6 +233,9 @@ $app-height: 720px;
   }
 
   app-root > .main-container { overflow-y: auto; }
+
+  // the blue home panel blends into the window, so it casts no shadow
+  html:has(app-home) body.main-container { box-shadow: none; }
 
   .page-content { padding-bottom: 80px; }
 }
