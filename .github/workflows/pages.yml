@@ -1,0 +1,39 @@
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watch=false
+      # the site is served from /farkle/, not the root of the domain
+      - run: npm run build -- --base-href /farkle/
+      # Pages has no rewrites: this lets a link straight to /play open the app
+      - run: cp dist/farkle/browser/index.html dist/farkle/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/farkle/browser
+      - id: deploy
+        uses: actions/deploy-pages@v5
