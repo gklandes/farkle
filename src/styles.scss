@@ -347,3 +347,7 @@ $app-height: 720px;
     .cover-outer { background: transparent; }
   }
 }
+
+// iPhone Safari zooms the page when a field with smaller text is tapped, and
+// stays zoomed, which pushes the right-hand edge off the screen.
+.form-control { font-size: 16px; }
