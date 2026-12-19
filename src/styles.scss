@@ -239,3 +239,91 @@ $app-height: 720px;
 
   .page-content { padding-bottom: 80px; }
 }
+
+// On a phone the header, the page and the button bar are stacked to fill the
+// visible screen. Only the middle scrolls, so the buttons never cover anything.
+@media (max-width: 599px) {
+  body.main-container {
+    height: 100%;
+    height: 100dvh; // follows the browser toolbars as they show and hide
+    overflow: hidden;
+  }
+
+  app-root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  app-root > .navbar-fixed-top {
+    border-radius: 0;
+    flex: none;
+    margin: 0;
+    padding-top: env(safe-area-inset-top);
+    position: static;
+    width: 100%;
+  }
+
+  app-root > .main-container {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  app-home {
+    display: block;
+    height: 100%;
+  }
+
+  app-setup,
+  app-play {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .page-content {
+    flex: 1;
+    margin: 0;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 0 10px 10px;
+  }
+
+  // keeps the buttons clear of the home indicator and rounded corners
+  .page-buttons {
+    flex: none;
+    padding:
+      10px
+      calc(10px + env(safe-area-inset-right))
+      calc(10px + env(safe-area-inset-bottom))
+      calc(10px + env(safe-area-inset-left));
+    position: static;
+  }
+}
+
+// shorter dice rows, so all six fit on small phones
+@media (max-width: 599px) and (max-height: 700px) {
+  app-play {
+    h2 { margin: 10px 0; }
+
+    .final-round {
+      margin: 8px 0 0;
+      padding: 6px 10px;
+    }
+
+    .die-tray {
+      height: 46px;
+      margin-bottom: 6px;
+
+      app-die img {
+        height: 46px;
+        width: 46px;
+      }
+
+      .set-list { height: 46px; }
+
+      .set { margin: 5px; }
+    }
+  }
+}
