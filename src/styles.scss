@@ -207,3 +207,23 @@ app-play {
   }
 
 }
+
+// On a desktop the app is a panel of set height rather than filling the window,
+// so the bottom bar stays in one place. Long content scrolls inside the panel.
+$app-height: 720px;
+
+@media (min-width: 600px) {
+  html { background: $navbar-inverse-bg; }
+
+  body.main-container {
+    box-shadow: 0 4px 24px rgba($black, 0.35);
+    height: $app-height;
+    margin: 30px auto;
+    // makes the fixed top and bottom bars stick to the panel, not the window
+    transform: translateZ(0);
+  }
+
+  app-root > .main-container { overflow-y: auto; }
+
+  .page-content { padding-bottom: 80px; }
+}
