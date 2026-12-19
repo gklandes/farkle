@@ -55,6 +55,10 @@ Only dice from a single roll combine.
 ### Winning
 - The first player to end a turn at or above the goal starts the last round:
   every other player gets exactly one more turn.
+- On a last-round turn there is no Pass while the player's total is below the
+  best other score; they have to keep rolling. On an exact tie they choose.
+- The last player of the round wins as soon as an accepted roll puts them
+  ahead. Earlier players may pass or keep rolling to raise the score to beat.
 - The highest score then wins, which need not be the player who started the
   last round. Equal top scores are a tie.
 - With one player, the game ends on reaching the goal.

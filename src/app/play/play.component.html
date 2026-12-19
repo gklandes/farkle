@@ -7,8 +7,8 @@
       }
     </ul>
   } @else {
-    @if (finisher) {
-      <div class="alert alert-warning final-round">Last round! Score to beat: {{ standings[0].score }}</div>
+    @if (scoreToBeat !== undefined) {
+      <div class="alert alert-warning final-round">Last round! Score to beat: {{ scoreToBeat }}</div>
     }
 
     <h2>
@@ -20,7 +20,7 @@
     <div class="message-container" [ngClass]="{'in':!!message.type}">
       @switch (message.type) {
         @case ('roll') { <div class="message">ROLL'EM!</div> }
-        @case ('again') { <div class="message success">ROLL AGAIN?</div> }
+        @case ('again') { <div class="message success">{{ againPrompt }}</div> }
         @case ('farkle') { <div class="message danger">FARKLE!</div> }
         @case ('full') { <div class="message success">{{ message.data?.noun }}</div> }
       }
@@ -50,7 +50,7 @@
     @if (inPhase('prep', 'init')) {
       <a class="btn btn-success" (click)="roll()"><i class="fa fa-repeat"></i> Roll</a>
     }
-    @if (inPhase('prep')) {
+    @if (inPhase('prep') && !mustRoll) {
       <a class="btn btn-danger" (click)="pass()"><i class="fa fa-arrow-circle-o-right"></i> Pass</a>
     }
     @if (inPhase('roll', 'score', 'full')) {

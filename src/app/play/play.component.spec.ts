@@ -148,7 +148,7 @@ describe('PlayComponent', () => {
     expect(play.player?.name).toBe('C');
     bank(fixture, 1200);
     expect(play.player?.name).toBe('A');
-    bank(fixture, 100);
+    play.pass(true); // A farkles
     expect(play.phase).toBe('over');
     expect(play.result).toBe('C wins!');
     expect(play.standings.map((p) => p.name)).toEqual(['C', 'B', 'A']);
@@ -173,5 +173,56 @@ describe('PlayComponent', () => {
     expect(fixture.componentInstance.phase).toBe('init');
     bank(fixture, 50);
     expect(fixture.componentInstance.phase).toBe('over');
+  });
+
+  // Keeps a single 1 for 100 points on top of the given turn score.
+  function acceptOne(fixture: ComponentFixture<PlayComponent>, turnScore: number) {
+    fixture.componentInstance.turn.score = turnScore;
+    let n = 0;
+    vi.spyOn(Math, 'random').mockImplementation(() => [0, 0.2, 0.2, 0.4, 0.6, 0.9][n++]);
+    click(fixture, '.btn-success');
+    vi.restoreAllMocks();
+    click(fixture, '.die-tray .set');
+    click(fixture, '.btn-warning');
+  }
+
+  const prompt = (fixture: ComponentFixture<PlayComponent>) =>
+    fixture.nativeElement.querySelector('.message').textContent;
+
+  it('offers no pass on the last turn until the leader is matched', () => {
+    const fixture = start(['A', 'B']);
+    bank(fixture, 1000);
+    acceptOne(fixture, 450);
+    expect(prompt(fixture)).toBe('451 more to win');
+    expect(fixture.nativeElement.querySelector('.btn-danger')).toBeNull();
+    fixture.componentInstance.pass();
+    expect(fixture.componentInstance.player?.name).toBe('B');
+    expect(fixture.componentInstance.phase).toBe('prep');
+  });
+
+  it('lets the last player take a tie or roll on', () => {
+    const fixture = start(['A', 'B']);
+    bank(fixture, 1000);
+    acceptOne(fixture, 900);
+    expect(prompt(fixture)).toBe('TIED!');
+    click(fixture, '.btn-danger');
+    expect(fixture.componentInstance.result).toBe('Tie: A and B');
+  });
+
+  it('declares the win as soon as the last player gets ahead', () => {
+    const fixture = start(['A', 'B']);
+    bank(fixture, 1000);
+    acceptOne(fixture, 950);
+    expect(fixture.componentInstance.phase).toBe('over');
+    expect(fixture.componentInstance.result).toBe('B wins!');
+    expect(fixture.componentInstance.standings[0].score).toBe(1050);
+  });
+
+  it('keeps the turn going for a new leader when others still have to play', () => {
+    const fixture = start(['A', 'B', 'C']);
+    bank(fixture, 1000);
+    acceptOne(fixture, 950);
+    expect(fixture.componentInstance.phase).toBe('prep');
+    expect(fixture.nativeElement.querySelector('.btn-danger')).toBeTruthy();
   });
 });

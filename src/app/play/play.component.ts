@@ -91,13 +91,38 @@ export class PlayComponent implements OnInit {
     return names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(' and ')}`;
   }
 
-  // the player who reached the goal, while the last round is being played
-  get finisher (): Player | undefined {
+  // the best of the other players' scores, once the last round has started
+  get scoreToBeat (): number | undefined {
     const { players, finisher } = this.gameService.game;
-    return finisher === null ? undefined : players[finisher];
+    if (finisher === null) { return undefined; }
+    return Math.max(...players.filter((p, i) => i !== this.turn.index).map(p => p.score));
+  }
+
+  // what this turn would leave the player with if they banked it now
+  private get total (): number {
+    return this.player!.score + this.turn.score;
+  }
+
+  // banking a losing score is pointless, so the last turn has to carry on
+  get mustRoll (): boolean {
+    return this.scoreToBeat !== undefined && this.total < this.scoreToBeat;
+  }
+
+  get againPrompt (): string {
+    const target = this.scoreToBeat;
+    if (target === undefined) { return 'ROLL AGAIN?'; }
+    if (this.total === target) { return 'TIED!'; }
+    if (this.total > target) { return 'ROLL AGAIN?'; }
+    return `${target - this.total + 1} more to ${this.isLastTurn() ? 'win' : 'lead'}`;
+  }
+
+  private isLastTurn (): boolean {
+    const { players, finisher } = this.gameService.game;
+    return (this.turn.index + 1) % players.length === finisher;
   }
 
   pass (farkle: boolean = false): void {
+    if (!farkle && this.mustRoll) { return; }
     this.phase = 'init';
     if (!farkle) this.player!.score += this.turn.score;
     if (this.gameService.endTurn()) {
@@ -130,6 +155,11 @@ export class PlayComponent implements OnInit {
       _.each(this.dice, x => x.status = 'open');
     }
     this.openMessage('again');
+    // nobody is left to answer, so getting ahead on the last turn wins
+    if (this.isLastTurn() && this.total > this.scoreToBeat!) {
+      this.pass();
+      return;
+    }
     this.save();
   }
 
