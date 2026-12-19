@@ -68,7 +68,13 @@ export class PlayComponent implements OnInit {
     this.prep(true);
   }
 
+  // at least one scoring die has to be kept before a roll can be accepted
+  canAccept (): boolean {
+    return this.dice.some(x => x.status === 'held');
+  }
+
   accept (): void {
+    if (!this.canAccept()) { return; }
     this.phase = 'prep';
     this.turn.score += this.turn.rollScore;
     this.turn.rollScore = 0;

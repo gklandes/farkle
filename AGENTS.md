@@ -23,7 +23,7 @@ may differ, see "Open questions" and ask before changing behavior.
 ### A turn
 1. Roll the dice that are still available (all six to start).
 2. Keep scoring dice by tapping their labels. Tap a kept die to give it back.
-3. Accept: the roll's points join the turn score and kept dice are set aside.
+3. Accept (needs at least one kept die): the roll's points join the turn score and kept dice are set aside.
 4. Then either Roll the remaining dice or Pass, which banks the turn score.
 - **Farkle:** a roll with no scoring dice loses the whole turn score.
 - **Hot dice:** once all six dice are set aside, all six can be rolled again.
@@ -70,8 +70,6 @@ Only dice from a single roll combine.
 
 ## Open questions
 Current behavior that looks unintended. Each needs the owner's decision.
-- A roll can be accepted with no dice kept, then rolled again. Standard Farkle
-  requires keeping at least one scoring die.
 - Leaving the play screen and choosing Resume (or reloading) starts a new turn
   and loses the turn in progress. Without a reload it moves to the next player;
   after a reload it starts again at the first player.

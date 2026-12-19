@@ -41,7 +41,7 @@
       <a class="btn btn-danger" (click)="pass()"><i class="fa fa-arrow-circle-o-right"></i> Pass</a>
     }
     @if (inPhase('roll', 'score', 'full')) {
-      <a class="btn btn-warning" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
+      <a class="btn btn-warning" [class.disabled]="!canAccept()" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
     }
     @if (inPhase('farkle')) {
       <a class="btn btn-danger" (click)="pass(true)"><i class="fa fa-check"></i> Next Player</a>

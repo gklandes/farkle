@@ -78,4 +78,18 @@ describe('PlayComponent', () => {
     play.take(new Event('click'), 1, 'triple');
     expect(play.turn.rollScore).toBe(300);
   });
+
+  it('needs a kept die before a roll can be accepted', () => {
+    const fixture = rollFaces([1, 2, 2, 3, 4, 6]);
+    const play = fixture.componentInstance;
+    const accept = fixture.nativeElement.querySelector('.btn-warning');
+    expect(accept.classList).toContain('disabled');
+    click(fixture, '.btn-warning');
+    expect(play.phase).toBe('roll');
+
+    click(fixture, '.die-tray .set');
+    expect(accept.classList).not.toContain('disabled');
+    click(fixture, '.btn-warning');
+    expect(play.phase).toBe('prep');
+  });
 });
