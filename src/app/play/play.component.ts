@@ -230,9 +230,17 @@ export class PlayComponent implements OnInit {
         this.openMessage('farkle');
       } else {
         this.phase = 'full';
+        // every rolled die scores, so hold them all for the player to accept
+        const indexes = this.scoreSets[autoScore];
+        const set = this.getSetObject(autoScore, this.dice[indexes[0]]);
+        _.each(indexes, i => {
+          this.dice[i].status = 'held';
+          this.dice[i].scoreAs = autoScore;
+        });
+        this.turn.rollScore = set.points;
         this.openMessage({
           type: 'full',
-          data: _.extend({ set: autoScore }, this.getSetObject(autoScore))
+          data: _.extend({ set: autoScore }, set)
         });
       }
     }
@@ -250,7 +258,7 @@ export class PlayComponent implements OnInit {
       '6set': { noun: 'A set of 6', points: 3000},
       '5set': { noun: 'A set of 5', points: 2000},
       '4set': { noun: 'A set of 4', points: 1000},
-      'triple': { noun: 'A Triple', points: die!.value === 1 ? 300 : die!.value * 100},
+      'triple': { noun: 'A Triple', points: die?.value === 1 ? 300 : (die?.value ?? 0) * 100},
       'one': { noun: 'A Single', points: 100 },
       'five': { noun: 'A Single', points: 50 }
     };

@@ -15,7 +15,7 @@
   </div>
 
   @for (die of dice; track die; let i = $index) {
-    <div class="die-tray" (click)="release(i, die.scoreAs)" [ngClass]="{'used':die.status === 'used', 'hold':die.status === 'held', 'in':inPhase('roll', 'farkle')}">
+    <div class="die-tray" (click)="release(i, die.scoreAs)" [ngClass]="{'used':die.status === 'used', 'hold':die.status === 'held', 'in':inPhase('roll', 'farkle', 'full')}">
       <app-die [dieValue]="die.value" [dieSize]="60"></app-die>
       @if (inPhase('roll')) {
         <div class="set-list">
@@ -40,7 +40,7 @@
     @if (inPhase('prep')) {
       <a class="btn btn-danger" (click)="pass()"><i class="fa fa-arrow-circle-o-right"></i> Pass</a>
     }
-    @if (inPhase('roll', 'score')) {
+    @if (inPhase('roll', 'score', 'full')) {
       <a class="btn btn-warning" (click)="accept()"><i class="fa fa-check"></i> Accept</a>
     }
     @if (inPhase('farkle')) {
