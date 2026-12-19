@@ -1,9 +1,19 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import _ from 'underscore';
 import { Die, GameService, Message, Player, Turn } from '../game.service';
 import { DieComponent } from '../die/die.component';
+
+// how long the dice tumble, during which the totals must not give the roll away
+const TUMBLE_MS = 500;
 
 @Component({
   selector: 'app-play',
@@ -11,9 +21,13 @@ import { DieComponent } from '../die/die.component';
   templateUrl: './play.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class PlayComponent implements OnInit {
+export class PlayComponent implements OnInit, OnDestroy {
   private gameService = inject(GameService);
   private router = inject(Router);
+  private view = inject(ChangeDetectorRef);
+  // the turn total from before the roll, while its dice are still tumbling
+  private held: number | null = null;
+  private heldTimer?: ReturnType<typeof setTimeout>;
 
   message: Message = { type: '' };
   dice: Die[] = [];
@@ -36,6 +50,25 @@ export class PlayComponent implements OnInit {
       this.startTable();
       this.prep(true);
     }
+  }
+
+  ngOnDestroy (): void {
+    clearTimeout(this.heldTimer);
+  }
+
+  private hold (): void {
+    this.settle();
+    this.held = this.turn.score;
+    this.heldTimer = setTimeout(() => {
+      this.held = null;
+      this.view.markForCheck();
+    }, TUMBLE_MS);
+  }
+
+  // stop holding the totals back
+  private settle (): void {
+    clearTimeout(this.heldTimer);
+    this.held = null;
   }
 
   private startTable (): void {
@@ -94,6 +127,7 @@ export class PlayComponent implements OnInit {
 
   // what this turn is worth so far, including dice kept but not yet accepted
   get turnPoints (): number {
+    if (this.held !== null) { return this.held; }
     if (!this.turn || this.phase === 'farkle') { return 0; }
     return this.turn.score + this.turn.rollScore;
   }
@@ -140,6 +174,7 @@ export class PlayComponent implements OnInit {
 
   pass (farkle: boolean = false): void {
     if (!farkle && this.mustRoll) { return; }
+    this.settle();
     this.phase = 'init';
     if (!farkle) this.player!.score += this.turn.score;
     if (this.gameService.endTurn(farkle)) {
@@ -161,6 +196,7 @@ export class PlayComponent implements OnInit {
 
   accept (): void {
     if (!this.canAccept()) { return; }
+    this.settle();
     this.phase = 'prep';
     (this.turn.rolls ??= []).push({
       kept: this.dice.filter(x => x.status === 'held').map(x => x.value),
@@ -185,6 +221,7 @@ export class PlayComponent implements OnInit {
   }
 
   roll (): void {
+    this.hold();
     this.phase = 'roll';
     this.closeMessage();
     this.scoreSets = {};
@@ -285,6 +322,7 @@ export class PlayComponent implements OnInit {
     e.stopPropagation();
     const die = this.dice[i];
     if (!this.inPhase('roll') || die.status === 'held') { return; }
+    this.settle();
 
     const s = this.scoreSets[set];
     if (set === 'one' || set === 'five') {
@@ -309,6 +347,7 @@ export class PlayComponent implements OnInit {
   release (i: number, set: string): void {
     const die = this.dice[i];
     if (!this.inPhase('roll') || die.status !== 'held') { return; };
+    this.settle();
 
     const s = this.scoreSets[set];
     if (set === 'one' || set === 'five') {

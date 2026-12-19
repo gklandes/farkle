@@ -43,7 +43,7 @@
 
     <h2>
       <span class="pull-right">
-        <span class="score">{{ player?.score }}</span><span class="potential" [class.shown]="turnPoints" [class.full-roll]="phase === 'full'">&nbsp;&rarr; {{ (player?.score ?? 0) + turnPoints }}</span>
+        <span class="score">{{ player?.score }}</span><span class="potential" [class.shown]="turnPoints">&nbsp;&rarr; {{ (player?.score ?? 0) + turnPoints }}</span>
       </span> {{ player?.name }}
     </h2>
 

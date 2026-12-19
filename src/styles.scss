@@ -181,8 +181,6 @@ app-play {
       transition: max-width 0.5s ease-out;
       visibility: visible;
     }
-
-    &.shown.full-roll { transition-delay: 0.5s; }
   }
 
   // whatever gives a roll away waits for the dice to stop tumbling

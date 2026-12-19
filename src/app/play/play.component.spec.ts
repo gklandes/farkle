@@ -289,4 +289,27 @@ describe('PlayComponent', () => {
     expect(fixture.nativeElement.querySelector('.dice-left').textContent)
       .toBe('You have 5 dice left');
   });
+
+  it('holds the turn total until the dice stop, so a farkle stays a surprise', () => {
+    vi.useFakeTimers();
+    const fixture = rollFaces([1, 5, 2, 3, 4, 4]);
+    const total = () =>
+      fixture.nativeElement.querySelector('.turn-total .pull-right').textContent;
+    fixture.nativeElement.querySelector('.die-tray .set').click();
+    fixture.detectChanges();
+    click(fixture, '.btn-warning');
+
+    const random = vi.spyOn(Math, 'random');
+    for (const face of [2, 2, 3, 4, 6]) {
+      random.mockReturnValueOnce((face - 0.5) / 6);
+    }
+    click(fixture, '.btn-success');
+    random.mockRestore();
+    expect(total()).toBe('100');
+
+    vi.advanceTimersByTime(600);
+    fixture.detectChanges();
+    expect(total()).toBe('0');
+    vi.useRealTimers();
+  });
 });
