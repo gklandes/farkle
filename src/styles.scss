@@ -65,15 +65,17 @@ app-die {
   display: inline-block;
 }
 
-// The home screen's shaded edge belongs to the window, not the app column,
-// so there is no flat margin outside it on wider screens.
-html:has(app-home)::after {
+// The shaded edge belongs to the window, not the app column. A phone only
+// shows it on the home screen, which is see-through enough to need it on top.
+@mixin window-shade {
   box-shadow: inset 0 0 100px darken($brand-primary, 20%);
   content: '';
   inset: 0;
   pointer-events: none;
   position: fixed;
 }
+
+html:has(app-home)::after { @include window-shade; }
 
 //home screen
 app-home {
@@ -222,10 +224,7 @@ app-play {
 $app-height: 720px;
 
 @media (min-width: 600px) {
-  html { background: $navbar-inverse-bg; }
-
   body.main-container {
-    box-shadow: 0 4px 24px rgba($black, 0.35);
     height: $app-height;
     margin: 30px auto;
     // makes the fixed top and bottom bars stick to the panel, not the window
@@ -233,9 +232,6 @@ $app-height: 720px;
   }
 
   app-root > .main-container { overflow-y: auto; }
-
-  // the blue home panel blends into the window, so it casts no shadow
-  html:has(app-home) body.main-container { box-shadow: none; }
 
   .page-content { padding-bottom: 80px; }
 }
@@ -325,5 +321,29 @@ $app-height: 720px;
 
       .set { margin: 5px; }
     }
+  }
+}
+
+// Wherever the window is wider than the app, the background is shaded behind it
+// on every screen and the app floats above.
+@media (min-width: 481px) {
+  html { background: $navbar-inverse-bg; }
+
+  html::after,
+  html:has(app-home)::after {
+    @include window-shade;
+    z-index: -1;
+  }
+
+  body.main-container { box-shadow: 0 4px 24px rgba($black, 0.35); }
+
+  // the home screen has no panel; it sits directly on the background
+  html:has(app-home) {
+    body.main-container {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .cover-outer { background: transparent; }
   }
 }
