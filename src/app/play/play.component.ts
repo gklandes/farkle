@@ -92,6 +92,12 @@ export class PlayComponent implements OnInit {
     return names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(' and ')}`;
   }
 
+  // what this turn is worth so far, including dice kept but not yet accepted
+  get turnPoints (): number {
+    if (!this.turn || this.phase === 'farkle') { return 0; }
+    return this.turn.score + this.turn.rollScore;
+  }
+
   get turns () {
     const { players, history } = this.gameService.game;
     return history.map(t => ({ ...t, name: players[t.player].name }));
@@ -250,15 +256,6 @@ export class PlayComponent implements OnInit {
     // mark farkles :-(
     if (_.isEmpty(this.scoreSets)) { autoScore = 'farkle'; }
 
-    console.log( 'counts:', counts,
-      '\npairs:', pairs.length,
-      'triples:', triples.length,
-      'quads:', quads.length,
-      'pents:', pents.length,
-      'fullset:', fullset.length,
-      '\nscoreSets', this.scoreSets,
-      '\nrolled', rolled,
-    );
     if (!!autoScore) {
       this.scoreDice(autoScore);
     }

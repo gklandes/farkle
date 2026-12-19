@@ -47,6 +47,13 @@
       </span> {{ player?.name }}
     </h2>
 
+    <div class="turn-total">
+      <span class="pull-right">{{ turnPoints }}</span> This turn
+      @if (phase === 'farkle' && turn.score) {
+        <span class="text-danger">({{ turn.score }} lost)</span>
+      }
+    </div>
+
     <div class="message-container" [ngClass]="{'in':!!message.type}">
       @switch (message.type) {
         @case ('roll') { <div class="message">ROLL'EM!</div> }
@@ -69,10 +76,6 @@
       </div>
     }
   }
-
-  <p class="text-muted">
-    msg: {{ message }} | turn score: {{ turn?.score }} | roll score: {{ turn?.rollScore }} | phase: <strong>{{ phase }}</strong>
-  </p>
 
 </div>
 <div class="page-buttons">

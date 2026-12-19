@@ -157,6 +157,11 @@ app-play {
     app-die { margin-right: 2px; }
   }
 
+  .turn-total {
+    font-size: 1.3em;
+    margin-bottom: 8px;
+  }
+
   .die-tray {
     @extend .clearfix;
     background: $brand-info;

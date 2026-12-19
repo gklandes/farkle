@@ -249,4 +249,22 @@ describe('PlayComponent', () => {
     expect(rows[0].querySelectorAll('img').length).toBe(1);
     expect(rows[1].textContent).toContain('Farkle');
   });
+
+  it('keeps a running total of the turn as dice are kept', () => {
+    const fixture = rollFaces([1, 5, 2, 3, 4, 4]);
+    const total = () =>
+      fixture.nativeElement.querySelector('.turn-total .pull-right').textContent;
+    const trays = () => fixture.nativeElement.querySelectorAll('.die-tray');
+    expect(total()).toBe('0');
+
+    trays()[0].querySelector('.set').click();
+    fixture.detectChanges();
+    expect(total()).toBe('100');
+    trays()[1].querySelector('.set').click();
+    fixture.detectChanges();
+    expect(total()).toBe('150');
+
+    click(fixture, '.btn-warning');
+    expect(total()).toBe('150');
+  });
 });
