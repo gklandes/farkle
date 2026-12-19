@@ -8,6 +8,29 @@ body,
   width: 100%;
 }
 
+// The interface is designed for a phone, so wider screens get a centered column.
+$app-width: 480px;
+
+// Paints the column white down the whole page, including long, scrolled ones.
+html { background: linear-gradient($white, $white) center top / $app-width 100% repeat-y $navbar-inverse-bg; }
+
+body.main-container {
+  margin: 0 auto;
+  max-width: $app-width;
+}
+
+// Fixed bars ignore the body's width, so they are constrained and centered too.
+.navbar-fixed-top,
+.page-buttons {
+  left: 0;
+  margin: 0 auto;
+  max-width: $app-width;
+  right: 0;
+}
+
+// Bootstrap widens .container by viewport size, which would overflow the column.
+.navbar .container { width: auto; }
+
 body {
   background: $white;
   font-family: 'Montserrat', sans-serif;
