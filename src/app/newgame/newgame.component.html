@@ -2,7 +2,7 @@
   <h2>Players</h2>
   @for (player of players; track player; let i = $index) {
   <div class="form-group">
-    <input class="form-control" [required]="players.length < 2" placeholder="Player {{i+1}}" [(ngModel)]="players[i].name">
+    <input class="form-control" [required]="players.length < 2" placeholder="Player {{i+1}}" [(ngModel)]="players[i].name" (keydown.enter)="nextPlayer(i)" [attr.enterkeyhint]="'next'">
   </div>
   }
   @if (players.length < 6) {

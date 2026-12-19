@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GameService, Player } from '../game.service';
@@ -13,6 +20,8 @@ import _ from 'underscore';
 export class NewgameComponent implements OnInit {
   private gameService = inject(GameService);
   private router = inject(Router);
+  private view = inject(ChangeDetectorRef);
+  private element: ElementRef<HTMLElement> = inject(ElementRef);
 
   players: Player[] = [];
   goal = 1000;
@@ -25,6 +34,17 @@ export class NewgameComponent implements OnInit {
 
   addPlayer(): void {
     this.players.push({ name: '', score: 0 });
+  }
+
+  // Enter moves on to the next name, adding a row for it if need be. After the
+  // last possible player it moves on to the target score.
+  nextPlayer (index: number): void {
+    if (index === this.players.length - 1 && this.players.length < 6) {
+      this.addPlayer();
+      // render the new field now, so a phone keeps its keyboard open
+      this.view.detectChanges();
+    }
+    this.element.nativeElement.querySelectorAll('input')[index + 1]?.focus();
   }
 
   hasPlayers (): boolean {

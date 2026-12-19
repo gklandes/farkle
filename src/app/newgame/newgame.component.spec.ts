@@ -28,4 +28,25 @@ describe('NewgameComponent', () => {
     component.startGame();
     expect(game.game.players.map((p) => p.name)).toEqual(['Ann']);
   });
+
+  it('adds and focuses the next player field on Enter, up to six', () => {
+    const fixture = TestBed.createComponent(NewgameComponent);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const inputs = () => fixture.nativeElement.querySelectorAll('input');
+    const enter = (i: number) => {
+      inputs()[i].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+    };
+
+    enter(0);
+    expect(fixture.componentInstance.players.length).toBe(2);
+    expect(document.activeElement).toBe(inputs()[1]);
+
+    for (let i = 1; i < 6; i++) { enter(i); }
+    expect(fixture.componentInstance.players.length).toBe(6);
+    // the seventh field is the target score
+    expect(document.activeElement).toBe(inputs()[6]);
+    fixture.nativeElement.remove();
+  });
 });
