@@ -70,4 +70,12 @@ describe('PlayComponent', () => {
     vi.restoreAllMocks();
     expect(play.turn.rollScore).toBe(300);
   });
+
+  it('does not count a die twice when its set is taken after it', () => {
+    const fixture = rollFaces([1, 1, 1, 2, 3, 4]);
+    const play = fixture.componentInstance;
+    play.take(new Event('click'), 0, 'one');
+    play.take(new Event('click'), 1, 'triple');
+    expect(play.turn.rollScore).toBe(300);
+  });
 });

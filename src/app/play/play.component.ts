@@ -197,6 +197,10 @@ export class PlayComponent implements OnInit {
       die.status = 'held';
       die.scoreAs = set;
     } else {
+      // dice already kept as singles are given back first, so none counts twice
+      _.each(s, ii => {
+        if (this.dice[ii].status === 'held') { this.release(ii, this.dice[ii].scoreAs); }
+      });
       _.each(this.dice, (x, ii) => {
         if (s.indexOf(ii) >= 0) { 
           x.status = 'held';
